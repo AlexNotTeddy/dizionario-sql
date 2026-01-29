@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dizionario SQL — Impara SQL</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface-hover: #243044;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.15);
+      --border: #30363d;
+      --code-bg: #161b22;
+      --success: #3fb950;
+      --warning: #d29922;
+    }
+
+    [data-theme="light"] {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface-hover: #e8eaed;
+      --text: #1a1d21;
+      --text-muted: #374151;
+      --accent: #0969da;
+      --accent-soft: rgba(9, 105, 218, 0.12);
+      --border: #d0d7de;
+      --code-bg: #f6f8fa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .header-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .header-title-link {
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .header-title-link:hover {
+      color: var(--accent);
+    }
+
+    .header p {
+      margin: 0.35rem 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 200px;
+      padding: 0.5rem 0.75rem 0.5rem 2rem;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-wrap input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-wrap .search-icon {
+      position: absolute;
+      left: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .search-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      max-height: 320px;
+      overflow-y: auto;
+      z-index: 100;
+      display: none;
+    }
+
+    .search-dropdown.visible {
+      display: block;
+    }
+
+    .search-dropdown ul {
+      list-style: none;
+      margin: 0;
+      padding: 0.5rem 0;
+    }
+
+    .search-dropdown li {
+      margin: 0;
+    }
+
+    .search-dropdown a {
+      display: block;
+      padding: 0.5rem 1rem;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: background 0.15s;
+    }
+
+    .search-dropdown a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .search-dropdown .search-dropdown-num {
+      opacity: 0.8;
+      margin-right: 0.5rem;
+    }
+
+    .search-dropdown .no-results,
+    .search-dropdown .loading-index {
+      padding: 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .theme-toggle {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-hover);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    [data-theme="light"] .theme-toggle {
+      background: #e8eaed;
+      color: #1a1d21;
+      border-color: #d0d7de;
+    }
+
+    [data-theme="light"] .theme-toggle:hover {
+      background: rgba(9, 105, 218, 0.1);
+      color: #0969da;
+      border-color: #0969da;
+    }
+
+    .sidebar nav a.hidden-by-search {
+      display: none;
+    }
+
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 0.75rem 0;
+    }
+
+    .sidebar nav a {
+      display: block;
+      padding: 0.5rem 1rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      border-left: 3px solid transparent;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .sidebar nav a:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .sidebar nav a.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+
+    .sidebar .nav-num {
+      opacity: 0.7;
+      margin-right: 0.4rem;
+    }
+
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: auto;
+      padding: 1.5rem 2rem 3rem;
+      max-width: 900px;
+      min-width: 0;
+    }
+
+    .content-loaded {
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .right-col {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .right-col.hidden {
+      display: none;
+    }
+
+    .right-col h3 {
+      font-size: 0.9rem;
+      margin: 0 0 0.75rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .right-col ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .right-col li {
+      margin-bottom: 0.5rem;
+    }
+
+    .right-col a {
+      display: block;
+      padding: 0.4rem 0.6rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .right-col a:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .right-col .related-num {
+      opacity: 0.7;
+      margin-right: 0.35rem;
+    }
+
+    .right-col .recent-block {
+      margin-bottom: 1.25rem;
+    }
+
+    .right-col .recent-block h3 {
+      margin-bottom: 0.5rem;
+    }
+
+    .welcome {
+      padding: 0 0 3rem;
+    }
+
+    .landing-hero {
+      text-align: center;
+      padding: 2.5rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .landing-hero h2 {
+      font-size: 2rem;
+      margin: 0 0 0.75rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .landing-hero .subhead {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 36em;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .landing-intro {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+
+    .landing-intro strong {
+      color: var(--text);
+    }
+
+    .landing-sections {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .landing-sections h3 {
+      grid-column: 1 / -1;
+      font-size: 1.1rem;
+      margin: 0 0 0.5rem;
+      color: var(--text);
+    }
+
+    .landing-card {
+      display: block;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .landing-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .landing-card .num {
+      opacity: 0.8;
+      margin-right: 0.35rem;
+    }
+
+    .landing-card .title {
+      font-weight: 600;
+    }
+
+    .landing-card .desc {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .landing-cta {
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    .landing-cta .btn {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: opacity 0.15s;
+    }
+
+    .landing-cta .btn:hover {
+      opacity: 0.9;
+    }
+
+    .welcome .hint {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: var(--surface);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .content-loaded h1 {
+      font-size: 1.6rem;
+      margin: 0 0 0.5rem;
+      color: var(--text);
+    }
+
+    .content-loaded .intro {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .content-loaded details {
+      margin-bottom: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .content-loaded details[open] {
+      border-color: var(--accent);
+    }
+
+    .content-loaded summary {
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .content-loaded summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .content-loaded summary::before {
+      content: '▶';
+      font-size: 0.7rem;
+      opacity: 0.7;
+      transition: transform 0.2s;
+    }
+
+    .content-loaded details[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .content-loaded .detail-inner {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 1.25rem 2.5rem 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .content-loaded .detail-inner > *:first-child {
+      margin-top: 0;
+    }
+
+    .content-loaded p {
+      margin: 0.5rem 0;
+      color: var(--text-muted);
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .content-loaded .spiegazione,
+    .content-loaded .link-mondi,
+    .content-loaded .note-opzionali {
+      font-size: 0.9rem;
+      margin: 0.5rem 0;
+    }
+
+    .content-loaded .spiegazione { color: var(--text); }
+    .content-loaded .link-mondi { color: var(--accent); }
+    .content-loaded .note-opzionali { color: var(--text-muted); font-style: italic; }
+
+    .code-block-wrap {
+      position: relative;
+      margin: 0.75rem 0;
+    }
+
+    .code-block-wrap .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .code-block-wrap .copy-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .code-block-wrap .copy-btn.copied {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .content-loaded pre {
+      margin: 0;
+      padding: 1rem;
+      padding-top: 2.25rem;
+      background: var(--code-bg);
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }
+
+    .content-loaded code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .content-loaded pre code {
+      background: none;
+      padding: 0;
+      color: var(--text);
+    }
+
+    .content-loaded .loading {
+      color: var(--text-muted);
+      padding: 2rem;
+    }
+
+    .content-loaded .error {
+      color: #f85149;
+      padding: 1rem;
+      background: rgba(248, 81, 73, 0.1);
+      border-radius: 8px;
+    }
+
+    .content-loaded hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    /* Light theme: readable syntax highlighting (Prism Tomorrow is dark-theme) */
+    [data-theme="light"] .content-loaded .token.keyword { color: #0550ae; }
+    [data-theme="light"] .content-loaded .token.comment { color: #6e7781; }
+    [data-theme="light"] .content-loaded .token.number { color: #953800; }
+    [data-theme="light"] .content-loaded .token.punctuation { color: #24292f; }
+    [data-theme="light"] .content-loaded .token.string { color: #0a3069; }
+    [data-theme="light"] .content-loaded .token.function { color: #8250df; }
+    [data-theme="light"] .content-loaded .token.operator { color: #24292f; }
+    [data-theme="light"] .content-loaded .token.atrule { color: #0550ae; }
+    [data-theme="light"] .content-loaded .token.attr-name { color: #116329; }
+    [data-theme="light"] .content-loaded .token.attr-value { color: #0a3069; }
+    [data-theme="light"] .content-loaded .token.tag { color: #0550ae; }
+    [data-theme="light"] .content-loaded pre code { color: #24292f; }
+
+    @media (max-width: 1024px) {
+      .right-col {
+        width: 200px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        max-height: 200px;
+      }
+
+      .main {
+        padding: 1rem;
+      }
+
+      .right-col {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <h1><a href="#" data-section="home" class="header-title-link">Dizionario SQL</a></h1>
+      <p>Impara SQL in modo strutturato: dal tronco della query ai mondi tematici (stringhe, date, join, window functions, DDL, DML e altro).</p>
+    </div>
+    <div class="header-actions">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input type="text" id="searchInput" placeholder="Cerca in tutto il sito (es. COUNT, JOIN)..." autocomplete="off">
+        <div id="searchDropdown" class="search-dropdown">
+          <ul id="searchResults"></ul>
+          <div id="searchNoResults" class="no-results" style="display: none;">Nessun risultato</div>
+          <div id="searchLoadingIndex" class="loading-index" style="display: none;">Indice in caricamento…</div>
+        </div>
+      </div>
+      <button type="button" class="theme-toggle" id="themeToggle" title="Cambia tema">🌓 Tema</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav>
+        <a href="#" data-section="home" class="nav-home active"><span class="nav-num">🏠</span> Home</a>
+        <a href="#" data-section="00"><span class="nav-num">00</span> TRONCO (fondamenta)</a>
+        <a href="#" data-section="01"><span class="nav-num">01</span> Stringhe</a>
+        <a href="#" data-section="02"><span class="nav-num">02</span> Date e tempi</a>
+        <a href="#" data-section="03"><span class="nav-num">03</span> Numeri</a>
+        <a href="#" data-section="04"><span class="nav-num">04</span> Aggregazioni</a>
+        <a href="#" data-section="05"><span class="nav-num">05</span> Join e relazioni</a>
+        <a href="#" data-section="06"><span class="nav-num">06</span> Subquery e logica</a>
+        <a href="#" data-section="07"><span class="nav-num">07</span> Window functions</a>
+        <a href="#" data-section="08"><span class="nav-num">08</span> DDL (modellazione)</a>
+        <a href="#" data-section="09"><span class="nav-num">09</span> DML (controllo dati)</a>
+        <a href="#" data-section="10"><span class="nav-num">10</span> Permissions e infra</a>
+        <a href="#" data-section="11"><span class="nav-num">11</span> Performance</a>
+        <a href="#" data-section="12"><span class="nav-num">12</span> Condizioni e logica</a>
+        <a href="#" data-section="13"><span class="nav-num">13</span> Tipi speciali (JSON, array)</a>
+        <a href="#" data-section="14"><span class="nav-num">14</span> Geospatial</a>
+        <a href="#" data-section="15"><span class="nav-num">15</span> Utilità varie</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <div id="welcome" class="welcome">
+        <section class="landing-hero">
+          <h2>Dizionario SQL</h2>
+          <p class="subhead">Impara SQL in modo chiaro e strutturato: dal tronco della query ai mondi tematici, con esempi pratici e spiegazioni per ogni argomento.</p>
+        </section>
+
+        <p class="landing-intro">
+          <strong>In questo sito troverai</strong> un corso e-learning organizzato in <strong>16 sezioni</strong>: il <strong>TRONCO</strong> (le fondamenta di ogni query) e <strong>15 mondi</strong> tematici (stringhe, date, numeri, aggregazioni, join, subquery, window functions, DDL, DML, permessi, performance, condizioni, tipi speciali, geospatial, utility). Ogni sezione contiene argomenti espandibili con esempi SQL, spiegazioni e link ad altre sezioni.
+        </p>
+
+        <div class="landing-sections" id="landing-sections">
+          <h3>Le sezioni del corso</h3>
+          <a href="#" class="landing-card" data-section="00"><span class="num">00</span><span class="title">TRONCO</span><span class="desc">Fondamenta: SELECT, FROM, WHERE, GROUP BY, ORDER BY, CTE, ecc.</span></a>
+          <a href="#" class="landing-card" data-section="01"><span class="num">01</span><span class="title">Stringhe</span><span class="desc">Manipolazione, concatenazione, trimming, ricerca, split.</span></a>
+          <a href="#" class="landing-card" data-section="02"><span class="num">02</span><span class="title">Date e tempi</span><span class="desc">Creazione, parsing, estrazione, manipolazione, timestamp.</span></a>
+          <a href="#" class="landing-card" data-section="03"><span class="num">03</span><span class="title">Numeri</span><span class="desc">Arrotondamento, calcoli, condizionali, null.</span></a>
+          <a href="#" class="landing-card" data-section="04"><span class="num">04</span><span class="title">Aggregazioni</span><span class="desc">COUNT, SUM, AVG, MIN, MAX, GROUP_CONCAT, ecc.</span></a>
+          <a href="#" class="landing-card" data-section="05"><span class="num">05</span><span class="title">Join e relazioni</span><span class="desc">INNER, LEFT, RIGHT, FULL, CROSS, EXISTS, IN.</span></a>
+          <a href="#" class="landing-card" data-section="06"><span class="num">06</span><span class="title">Subquery e logica</span><span class="desc">Subquery, derived tables, CTE, CASE, COALESCE.</span></a>
+          <a href="#" class="landing-card" data-section="07"><span class="num">07</span><span class="title">Window functions</span><span class="desc">ROW_NUMBER, RANK, LAG, LEAD, PARTITION BY, OVER.</span></a>
+          <a href="#" class="landing-card" data-section="08"><span class="num">08</span><span class="title">DDL</span><span class="desc">CREATE TABLE, ALTER, DROP, indici, vincoli.</span></a>
+          <a href="#" class="landing-card" data-section="09"><span class="num">09</span><span class="title">DML</span><span class="desc">INSERT, UPDATE, DELETE, MERGE, TRUNCATE.</span></a>
+          <a href="#" class="landing-card" data-section="10"><span class="num">10</span><span class="title">Permissions e infra</span><span class="desc">GRANT, REVOKE, utenti, ruoli, view, indici.</span></a>
+          <a href="#" class="landing-card" data-section="11"><span class="num">11</span><span class="title">Performance</span><span class="desc">EXPLAIN, indici, ANALYZE, VACUUM, hints.</span></a>
+          <a href="#" class="landing-card" data-section="12"><span class="num">12</span><span class="title">Condizioni e logica</span><span class="desc">AND, OR, NOT, BETWEEN, LIKE, IN, CASE.</span></a>
+          <a href="#" class="landing-card" data-section="13"><span class="num">13</span><span class="title">Tipi speciali</span><span class="desc">JSON, ARRAY, XML, BOOLEAN, UUID.</span></a>
+          <a href="#" class="landing-card" data-section="14"><span class="num">14</span><span class="title">Geospatial</span><span class="desc">ST_DISTANCE, ST_INTERSECTS, geometrie, trigonometria.</span></a>
+          <a href="#" class="landing-card" data-section="15"><span class="num">15</span><span class="title">Utilità varie</span><span class="desc">CAST, CONVERT, COALESCE, NULLIF, funzioni sessione.</span></a>
+        </div>
+
+        <div class="landing-cta">
+          <a href="#" class="btn" data-section="00">Inizia da qui: TRONCO (fondamenta)</a>
+        </div>
+
+        <div class="hint">
+          💡 Usa il menu a sinistra per spostarti tra le sezioni. Per aprire questa pagina da file sul PC, avvia un server locale (es. <code>py -m http.server 8000</code> nella cartella <code>Mondi</code>) e apri <code>http://localhost:8000</code>.
+        </div>
+      </div>
+
+      <div id="content" class="content-loaded" style="display: none;"></div>
+    </main>
+
+    <aside class="right-col hidden" id="rightCol">
+      <div class="recent-block" id="recentBlock" style="display: none;">
+        <h3>Visti di recente</h3>
+        <ul id="recentList"></ul>
+      </div>
+      <h3 id="relatedTitle">Vedi anche</h3>
+      <ul id="relatedList"></ul>
+    </aside>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+  <script>
+    (function () {
+      const files = {
+        '00': '00_TRONCO.md',
+        '01': '01_MONDO_DELLE_STRINGHE.md',
+        '02': '02_MONDO_DELLE_DATE_E_TEMPI.md',
+        '03': '03_MONDO_DEI_NUMERI.md',
+        '04': '04_MONDO_DELLE_AGGREGAZIONI.md',
+        '05': '05_MONDO_DEI_JOIN_E_RELAZIONI.md',
+        '06': '06_MONDO_DELLE_SUBQUERY_E_LOGICA_COMPLESSA.md',
+        '07': '07_MONDO_DELLE_WINDOW_FUNCTIONS.md',
+        '08': '08_MONDO_DELLA_MODELLAZIONE_DATI_(DDL).md',
+        '09': '09_MONDO_DEL_CONTROLLO_DATI_(DML).md',
+        '10': '10_MONDO_DELLE_PERMISSIONI_E_INFRASTRUTTURA.md',
+        '11': '11_MONDO_DELLE_PERFORMANCE_E_OTTIMIZZAZIONE.md',
+        '12': '12_MONDO_DELLE_CONDIZIONI_E_LOGICA.md',
+        '13': '13_MONDO_DEI_TIPI_DI_DATI_SPECIALI.md',
+        '14': '14_MONDO_GEOSPATIAL_E_MATRICIALE.md',
+        '15': '15_MONDO_DI_UTILITÀ_VARIE.md'
+      };
+
+      const welcome = document.getElementById('welcome');
+      const content = document.getElementById('content');
+      const rightCol = document.getElementById('rightCol');
+      const relatedList = document.getElementById('relatedList');
+      const relatedTitle = document.getElementById('relatedTitle');
+      const recentBlock = document.getElementById('recentBlock');
+      const recentList = document.getElementById('recentList');
+      const searchInput = document.getElementById('searchInput');
+      const searchDropdown = document.getElementById('searchDropdown');
+      const searchResults = document.getElementById('searchResults');
+      const searchNoResults = document.getElementById('searchNoResults');
+      const searchLoadingIndex = document.getElementById('searchLoadingIndex');
+      const themeToggle = document.getElementById('themeToggle');
+      const navLinks = document.querySelectorAll('.sidebar nav a');
+
+      var searchIndex = null;
+      var searchDebounceTimer = null;
+
+      const sectionTitles = {
+        '00': 'TRONCO', '01': 'Stringhe', '02': 'Date e tempi', '03': 'Numeri', '04': 'Aggregazioni',
+        '05': 'Join e relazioni', '06': 'Subquery e logica', '07': 'Window functions', '08': 'DDL',
+        '09': 'DML', '10': 'Permissions e infra', '11': 'Performance', '12': 'Condizioni e logica',
+        '13': 'Tipi speciali', '14': 'Geospatial', '15': 'Utilità varie'
+      };
+
+      const RECENT_KEY = 'dizionario_recent';
+      const THEME_KEY = 'dizionario_theme';
+      const MAX_RECENT = 5;
+
+      marked.setOptions({
+        gfm: true,
+        breaks: true
+      });
+
+      function stripMarkdownWrapper(raw) {
+        const open = /^```markdown\s*\n?/i;
+        // Remove closing ``` before <details>; allow optional <!-- related: ... --> in between
+        const close = /\n?```\s*\n(?:\s*<!--\s*related:[^>]+-->\s*\n)?\s*(<details)/i;
+        let s = raw.replace(open, '').replace(close, '\n$1');
+        return s;
+      }
+
+      function enhanceParsedContent(html) {
+        return html
+          .replace(/\[INTRODUZIONE\]\s*/gi, '')
+          .replace(/<p>Spiegazione:\s*/gi, '<p class="spiegazione"><strong>Spiegazione:</strong> ')
+          // Remove entire paragraph that is only "Link mondi: ..."
+          .replace(/<p[^>]*>\s*Link mondi:[^<]*<\/p>/gi, '')
+          // Remove "Link mondi: ..." phrase anywhere (summary, list, etc.)
+          .replace(/Link mondi:\s*[^<\n]*/gi, '')
+          .replace(/<p>Note opzionali:\s*/gi, '<p class="note-opzionali"><strong>Note opzionali:</strong> ');
+      }
+
+      function parseRelated(raw) {
+        var m = raw.match(/<!-- related:\s*(.+?) -->/);
+        if (!m) return [];
+        return m[1].split(',').map(function (s) {
+          s = s.trim();
+          var pipe = s.indexOf('|');
+          if (pipe === -1) return null;
+          return { id: s.slice(0, pipe).trim(), title: s.slice(pipe + 1).trim() };
+        }).filter(Boolean);
+      }
+
+      function getRecent() {
+        try {
+          var raw = localStorage.getItem(RECENT_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) { return []; }
+      }
+
+      function pushRecent(sectionId) {
+        if (!sectionId || sectionId === 'home') return;
+        var arr = getRecent().filter(function (id) { return id !== sectionId; });
+        arr.unshift(sectionId);
+        arr = arr.slice(0, MAX_RECENT);
+        try { localStorage.setItem(RECENT_KEY, JSON.stringify(arr)); } catch (e) {}
+      }
+
+      function renderRecent(excludeId) {
+        var arr = getRecent().filter(function (id) { return id !== excludeId; });
+        recentList.innerHTML = '';
+        if (!arr.length) {
+          recentBlock.style.display = 'none';
+          return;
+        }
+        recentBlock.style.display = 'block';
+        arr.forEach(function (id) {
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.href = '#';
+          a.setAttribute('data-section', id);
+          a.innerHTML = '<span class="related-num">' + id + '</span>' + (sectionTitles[id] || id);
+          li.appendChild(a);
+          recentList.appendChild(li);
+        });
+      }
+
+      function renderRelated(related) {
+        relatedList.innerHTML = '';
+        if (!related.length) {
+          relatedTitle.style.display = 'none';
+        } else {
+          relatedTitle.style.display = 'block';
+          related.forEach(function (r) {
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.href = '#';
+            a.setAttribute('data-section', r.id);
+            a.innerHTML = '<span class="related-num">' + r.id + '</span>' + r.title;
+            li.appendChild(a);
+            relatedList.appendChild(li);
+          });
+        }
+      }
+
+      function updateRightColVisibility() {
+        var hasRelated = relatedList.children.length > 0;
+        var hasRecent = getRecent().length > 0;
+        if (hasRelated || hasRecent) rightCol.classList.remove('hidden');
+        else rightCol.classList.add('hidden');
+      }
+
+      function showLanding() {
+        welcome.style.display = 'block';
+        content.style.display = 'none';
+        relatedList.innerHTML = '';
+        relatedTitle.style.display = 'none';
+        renderRecent(null);
+        updateRightColVisibility();
+        navLinks.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('data-section') === 'home');
+        });
+        if (searchInput) searchInput.value = '';
+        hideSearchDropdown();
+      }
+
+      function loadSection(sectionId) {
+        if (sectionId === 'home') {
+          showLanding();
+          return;
+        }
+        const file = files[sectionId];
+        if (!file) return;
+
+        welcome.style.display = 'none';
+        content.style.display = 'block';
+        content.innerHTML = '<p class="loading">Caricamento…</p>';
+
+        navLinks.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('data-section') === sectionId);
+        });
+
+        fetch(file)
+          .then(function (r) {
+            if (!r.ok) throw new Error('File non trovato: ' + file);
+            return r.text();
+          })
+          .then(function (raw) {
+            pushRecent(sectionId);
+            var related = parseRelated(raw);
+            renderRelated(related);
+            renderRecent(sectionId);
+            const text = stripMarkdownWrapper(raw);
+            let html = marked.parse(text);
+            html = enhanceParsedContent(html);
+            content.innerHTML = html;
+            content.querySelectorAll('pre code[class*="language-"]').forEach(function (block) {
+              Prism.highlightElement(block);
+            });
+            wrapCodeBlocksWithCopy();
+          })
+          .catch(function (err) {
+            content.innerHTML = '<p class="error">Impossibile caricare il file. Assicurati di aprire la pagina tramite un server locale (vedi istruzioni nella home).<br><small>' + err.message + '</small></p>';
+          });
+      }
+
+      navLinks.forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          const section = a.getAttribute('data-section');
+          if (section) loadSection(section);
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest('a.header-title-link[data-section]');
+        if (a) {
+          e.preventDefault();
+          loadSection(a.getAttribute('data-section'));
+        }
+      });
+
+      document.querySelectorAll('.landing-card, .landing-cta .btn').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          const section = el.getAttribute('data-section');
+          if (section) loadSection(section);
+        });
+      });
+
+      function wrapCodeBlocksWithCopy() {
+        content.querySelectorAll('pre').forEach(function (pre) {
+          var code = pre.querySelector('code.language-sql');
+          if (!code) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'code-block-wrap';
+          pre.parentNode.insertBefore(wrap, pre);
+          wrap.appendChild(pre);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'copy-btn';
+          btn.textContent = 'Copia';
+          wrap.insertBefore(btn, pre);
+          btn.addEventListener('click', function () {
+            var text = code.textContent || '';
+            navigator.clipboard.writeText(text).then(function () {
+              btn.textContent = 'Copiato!';
+              btn.classList.add('copied');
+              setTimeout(function () {
+                btn.textContent = 'Copia';
+                btn.classList.remove('copied');
+              }, 1500);
+            });
+          });
+        });
+      }
+
+      relatedList.addEventListener('click', function (e) {
+        var a = e.target.closest('a[data-section]');
+        if (a) {
+          e.preventDefault();
+          loadSection(a.getAttribute('data-section'));
+        }
+      });
+
+      recentList.addEventListener('click', function (e) {
+        var a = e.target.closest('a[data-section]');
+        if (a) {
+          e.preventDefault();
+          loadSection(a.getAttribute('data-section'));
+        }
+      });
+
+      function tokenize(text) {
+        if (!text || typeof text !== 'string') return [];
+        var lower = text.toLowerCase();
+        // Unicode letters/numbers (all words: titles, body, code, Italian/English)
+        var words = lower.match(/[\p{L}\p{N}]+/gu);
+        if (!words) words = lower.match(/[a-zA-Z0-9\u00C0-\u024F']+/g) || [];
+        return words.filter(function (w) { return w.length >= 1; });
+      }
+
+      function buildSearchIndex() {
+        var index = {};
+        var sectionIds = Object.keys(files).filter(function (k) { return k !== 'home'; });
+        searchLoadingIndex.style.display = 'block';
+        searchNoResults.style.display = 'none';
+        searchResults.innerHTML = '';
+
+        return Promise.all(sectionIds.map(function (id) {
+          return fetch(files[id]).then(function (r) { return r.text(); }).then(function (raw) {
+            var title = sectionTitles[id] || '';
+            return { id: id, text: raw + ' ' + title };
+          });
+        })).then(function (results) {
+          results.forEach(function (item) {
+            var words = tokenize(item.text);
+            var seen = {};
+            words.forEach(function (w) {
+              if (seen[w]) return;
+              seen[w] = true;
+              if (!index[w]) index[w] = {};
+              index[w][item.id] = true;
+            });
+          });
+          searchIndex = index;
+          searchLoadingIndex.style.display = 'none';
+          var q = (searchInput && searchInput.value || '').trim();
+          if (q.length) {
+            var matchIds = runSearch(q);
+            showSearchDropdown(matchIds);
+          }
+        }).catch(function () {
+          searchLoadingIndex.style.display = 'none';
+          searchIndex = {};
+        });
+      }
+
+      function runSearch(query) {
+        var tokens = tokenize(query);
+        if (!tokens.length || !searchIndex) return [];
+        var first = searchIndex[tokens[0]];
+        if (!first) return [];
+        var sectionIds = Object.keys(first);
+        for (var i = 1; i < tokens.length; i++) {
+          var next = searchIndex[tokens[i]];
+          if (!next) return [];
+          sectionIds = sectionIds.filter(function (id) { return next[id]; });
+        }
+        return sectionIds.sort();
+      }
+
+      function showSearchDropdown(matchIds) {
+        searchNoResults.style.display = 'none';
+        searchResults.innerHTML = '';
+        if (matchIds === null) {
+          searchLoadingIndex.style.display = 'block';
+        } else {
+          searchLoadingIndex.style.display = 'none';
+          if (matchIds.length === 0) {
+            searchNoResults.style.display = 'block';
+          } else {
+            matchIds.forEach(function (id) {
+              var li = document.createElement('li');
+              var a = document.createElement('a');
+              a.href = '#';
+              a.setAttribute('data-section', id);
+              a.innerHTML = '<span class="search-dropdown-num">' + id + '</span>' + (sectionTitles[id] || id);
+              li.appendChild(a);
+              searchResults.appendChild(li);
+            });
+          }
+        }
+        searchDropdown.classList.add('visible');
+      }
+
+      function hideSearchDropdown() {
+        searchDropdown.classList.remove('visible');
+        searchLoadingIndex.style.display = 'none';
+        searchNoResults.style.display = 'none';
+      }
+
+      if (searchDropdown) {
+        searchDropdown.addEventListener('click', function (e) {
+          var a = e.target.closest('a[data-section]');
+          if (a) {
+            e.preventDefault();
+            loadSection(a.getAttribute('data-section'));
+            searchInput.value = '';
+            hideSearchDropdown();
+          }
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          var self = this;
+          clearTimeout(searchDebounceTimer);
+          var q = (self.value || '').trim();
+          if (!q.length) {
+            hideSearchDropdown();
+            return;
+          }
+          if (!searchIndex) {
+            showSearchDropdown(null);
+            return;
+          }
+          searchDebounceTimer = setTimeout(function () {
+            var matchIds = runSearch(q);
+            showSearchDropdown(matchIds);
+          }, 250);
+        });
+        searchInput.addEventListener('focus', function () {
+          var q = (this.value || '').trim();
+          if (q.length && searchIndex) {
+            var matchIds = runSearch(q);
+            showSearchDropdown(matchIds);
+          }
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        if (searchWrap && searchDropdown && !searchWrap.contains(e.target)) hideSearchDropdown();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') hideSearchDropdown();
+      });
+
+      var searchWrap = document.querySelector('.search-wrap');
+      buildSearchIndex();
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme || 'dark');
+        if (themeToggle) themeToggle.textContent = theme === 'light' ? '🌙 Tema' : '🌓 Tema';
+        try { localStorage.setItem(THEME_KEY, theme || 'dark'); } catch (e) {}
+      }
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function () {
+          var current = document.documentElement.getAttribute('data-theme') || 'dark';
+          applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      try {
+        var saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'light') applyTheme('light');
+      } catch (e) {}
+
+      const hash = window.location.hash.slice(1);
+      if (/^\d{2}$/.test(hash)) {
+        loadSection(hash);
+      } else {
+        showLanding();
+      }
+    })();
+  </script>
+</body>
+</html>
